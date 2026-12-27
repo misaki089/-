@@ -95,7 +95,7 @@
 
     <!-- 主要內容區 -->
     <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
-        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <section class="grid grid-cols-2 lg:grid-cols-5 gap-3 sm:gap-4">
             <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-card flex items-center gap-3.5">
                 <div class="w-12 h-12 rounded-2xl bg-peach-100 border border-peach-200 flex items-center justify-center text-xl shrink-0">🧸</div>
                 <div>
@@ -111,13 +111,20 @@
                 </div>
             </div>
             <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-card flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-peach-50 border border-peach-200 flex items-center justify-center text-xl shrink-0">💰</div>
+                <div class="min-w-0">
+                    <p class="text-xs text-cocoa-400 font-medium">總計金額</p>
+                    <p id="statTotalPrice" class="text-lg sm:text-xl font-bold text-peach-500 mt-0.5 truncate">NT$ 0</p>
+                </div>
+            </div>
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-card flex items-center gap-3.5">
                 <div class="w-12 h-12 rounded-2xl bg-sage-200/70 border border-sage-200 flex items-center justify-center text-xl shrink-0">📚</div>
                 <div>
                     <p class="text-xs text-cocoa-400 font-medium">作品 / 團體數</p>
                     <p class="text-2xl font-bold text-cocoa-500 mt-0.5"><span id="statWorks">0</span> <span class="text-xs font-normal text-cocoa-400">部</span></p>
                 </div>
             </div>
-            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-card flex items-center gap-3.5">
+            <div class="col-span-2 lg:col-span-1 bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-card flex items-center gap-3.5">
                 <div class="w-12 h-12 rounded-2xl bg-sage-100 border border-sage-200 flex items-center justify-center text-xl shrink-0">💾</div>
                 <div class="min-w-0">
                     <p class="text-xs text-cocoa-400 font-medium">儲存狀態</p>
@@ -164,6 +171,7 @@
                 <div class="relative lg:col-span-2">
                     <select id="sortSelect" onchange="renderCards()" class="w-full appearance-none pl-4 pr-8 py-2.5 rounded-2xl bg-cocoa-50 border border-cocoa-100 text-sm text-cocoa-500 font-medium focus:outline-none focus:ring-2 focus:ring-sage-200 transition cursor-pointer">
                         <option value="newest">最新新增</option>
+                        <option value="priceDesc">金額最高</option>
                         <option value="qtyDesc">數量最多</option>
                         <option value="nameAsc">名稱 A → Z</option>
                     </select>
@@ -276,17 +284,21 @@
                     </div>
                 </div>
 
-                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="grid grid-cols-1 sm:grid-cols-4 gap-3">
                     <div class="sm:col-span-2">
                         <label class="block text-xs font-bold text-cocoa-400 mb-1.5">規格 / 尺寸 / 材質</label>
                         <input type="text" id="itemSpec" placeholder="例如：約12cm / 雙面雷射 / 全新未拆" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-cocoa-200 text-sm text-cocoa-500 focus:outline-none focus:ring-2 focus:ring-sage-200 transition">
                     </div>
                     <div>
+                        <label class="block text-xs font-bold text-cocoa-400 mb-1.5">單價 (元)</label>
+                        <input type="number" id="itemPrice" value="0" min="0" step="1" placeholder="0" class="w-full px-3.5 py-2.5 rounded-2xl bg-white border border-cocoa-200 text-sm font-bold text-cocoa-500 focus:outline-none focus:ring-2 focus:ring-peach-200 transition">
+                    </div>
+                    <div>
                         <label class="block text-xs font-bold text-cocoa-400 mb-1.5">持有數量</label>
                         <div class="flex items-center bg-white border border-cocoa-200 rounded-2xl overflow-hidden">
-                            <button type="button" onclick="adjustModalQty(-1)" class="px-3 py-2.5 text-cocoa-400 hover:bg-cocoa-50 transition"><i class="fa-solid fa-minus text-xs"></i></button>
+                            <button type="button" onclick="adjustModalQty(-1)" class="px-2.5 py-2.5 text-cocoa-400 hover:bg-cocoa-50 transition"><i class="fa-solid fa-minus text-xs"></i></button>
                             <input type="number" id="itemQty" value="1" min="0" class="w-full text-center text-sm font-bold text-cocoa-500 focus:outline-none bg-transparent">
-                            <button type="button" onclick="adjustModalQty(1)" class="px-3 py-2.5 text-cocoa-400 hover:bg-cocoa-50 transition"><i class="fa-solid fa-plus text-xs"></i></button>
+                            <button type="button" onclick="adjustModalQty(1)" class="px-2.5 py-2.5 text-cocoa-400 hover:bg-cocoa-50 transition"><i class="fa-solid fa-plus text-xs"></i></button>
                         </div>
                     </div>
                 </div>
@@ -373,6 +385,7 @@
                 work: '星光咖啡廳',
                 character: '小兔',
                 spec: '約12cm / 雙面印刷',
+                price: 380,
                 qty: 1,
                 note: '特典款，放在書桌最前面',
                 photo: '',
@@ -385,6 +398,7 @@
                 work: 'Snow Man',
                 character: '宮舘涼太',
                 spec: 'L版 / 霧面保護套',
+                price: 150,
                 qty: 2,
                 note: '多收一張準備交換',
                 photo: '',
@@ -404,9 +418,6 @@
         let pendingImportData = null;
         let pendingCpAction = null;
 
-        // ============================================================
-        // 1. IndexedDB 資料庫封裝（已補齊 onupgradeneeded 與讀寫）
-        // ============================================================
         function openIndexedDB() {
             return new Promise((resolve, reject) => {
                 if (!window.indexedDB) {
@@ -439,11 +450,19 @@
             });
         }
 
+        function normalizeItem(item) {
+            return {
+                ...item,
+                price: Math.max(0, Number(item.price) || 0),
+                qty: Math.max(0, Number(item.qty) || 0)
+            };
+        }
+
         async function persistMainState() {
             const tx = db.transaction(STORE_MAIN, 'readwrite');
             const store = tx.objectStore(STORE_MAIN);
             store.clear();
-            goodsList.forEach(item => store.put(item));
+            goodsList.forEach(item => store.put(normalizeItem(item)));
 
             await new Promise((resolve, reject) => {
                 tx.oncomplete = resolve;
@@ -452,7 +471,6 @@
 
             lastSavedAt = new Date();
             try {
-                // 輕量 metadata 備援（不含大圖，避免 QuotaExceededError）
                 const liteMeta = {
                     customTypes,
                     savedAt: lastSavedAt.toISOString(),
@@ -468,6 +486,10 @@
             return date.toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
         }
 
+        function formatCurrency(num) {
+            return `NT$ ${(Math.max(0, Number(num) || 0)).toLocaleString('zh-Hant')}`;
+        }
+
         function updateSaveStatus(stateText, timeText) {
             document.getElementById('headerSaveStatus').innerHTML =
                 `<span class="w-2 h-2 rounded-full bg-sage-400 inline-block"></span><span>${stateText} · ${timeText}</span>`;
@@ -475,9 +497,6 @@
             document.getElementById('statSaveTime').textContent = timeText;
         }
 
-        // ============================================================
-        // 2. 初始化
-        // ============================================================
         async function initApp() {
             try {
                 db = await openIndexedDB();
@@ -495,10 +514,10 @@
                 updateCheckpointBadge();
 
                 if (items.length === 0 && !localStorage.getItem(META_BACKUP_KEY)) {
-                    goodsList = [...SAMPLE_GOODS];
+                    goodsList = SAMPLE_GOODS.map(normalizeItem);
                     await persistMainState();
                 } else {
-                    goodsList = items;
+                    goodsList = items.map(normalizeItem);
                 }
 
                 updateSaveStatus('本機已連線', lastSavedAt ? formatTime(lastSavedAt) : '已載入');
@@ -512,9 +531,6 @@
             }
         }
 
-        // ============================================================
-        // 3. 篩選與渲染
-        // ============================================================
         function getAllTypes() {
             const set = new Set([...DEFAULT_TYPES, ...customTypes, ...goodsList.map(g => g.type).filter(Boolean)]);
             return [...set];
@@ -571,8 +587,10 @@
             const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
             const sort = document.getElementById('sortSelect').value;
 
+            const totalPrice = goodsList.reduce((sum, g) => sum + (Number(g.price) || 0) * (Number(g.qty) || 0), 0);
             document.getElementById('statItems').textContent = goodsList.length;
             document.getElementById('statQty').textContent = goodsList.reduce((sum, g) => sum + (Number(g.qty) || 0), 0);
+            document.getElementById('statTotalPrice').textContent = formatCurrency(totalPrice);
             document.getElementById('statWorks').textContent = new Set(goodsList.map(g => g.work).filter(Boolean)).size;
 
             const filtered = goodsList.filter(g => {
@@ -580,15 +598,21 @@
                 if (work !== '全部' && g.work !== work) return false;
                 if (character !== '全部' && g.character !== character) return false;
                 if (keyword) {
-                    const hay = `${g.name} ${g.spec || ''} ${g.note || ''} ${g.work || ''} ${g.character || ''}`.toLowerCase();
+                    const hay = `${g.name} ${g.spec || ''} ${g.note || ''} ${g.work || ''} ${g.character || ''} ${g.price || 0}`.toLowerCase();
                     if (!hay.includes(keyword)) return false;
                 }
                 return true;
             });
 
-            if (sort === 'qtyDesc') filtered.sort((a, b) => (b.qty || 0) - (a.qty || 0));
-            else if (sort === 'nameAsc') filtered.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
-            else filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            if (sort === 'priceDesc') {
+                filtered.sort((a, b) => ((Number(b.price) || 0) * (Number(b.qty) || 0)) - ((Number(a.price) || 0) * (Number(a.qty) || 0)));
+            } else if (sort === 'qtyDesc') {
+                filtered.sort((a, b) => (Number(b.qty) || 0) - (Number(a.qty) || 0));
+            } else if (sort === 'nameAsc') {
+                filtered.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+            } else {
+                filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+            }
 
             const grid = document.getElementById('goodsGrid');
             const empty = document.getElementById('emptyState');
@@ -600,7 +624,11 @@
             }
             empty.classList.add('hidden');
 
-            grid.innerHTML = filtered.map(item => `
+            grid.innerHTML = filtered.map(item => {
+                const price = Number(item.price) || 0;
+                const qty = Number(item.qty) || 0;
+                const subtotal = price * qty;
+                return `
                 <article class="bg-white rounded-3xl border border-cocoa-100 shadow-card overflow-hidden flex flex-col hover:-translate-y-0.5 transition">
                     <div class="aspect-[4/3] bg-cream border-b border-cocoa-100/70 flex items-center justify-center overflow-hidden relative">
                         ${item.photo
@@ -608,11 +636,15 @@
                             : `<div class="text-4xl opacity-60">🎀</div>`
                         }
                         <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-[11px] font-bold text-sage-500 border border-sage-200 shadow-sm">${escapeHtml(item.type || '其他')}</span>
-                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-butter-100/95 text-[11px] font-bold text-butter-400 border border-butter-200 shadow-sm">×${item.qty ?? 1}</span>
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-butter-100/95 text-[11px] font-bold text-butter-400 border border-butter-200 shadow-sm">×${qty}</span>
                     </div>
                     <div class="p-4 flex-1 flex flex-col justify-between gap-3">
                         <div class="space-y-1.5">
                             <h3 class="font-bold text-cocoa-500 text-base leading-snug">${escapeHtml(item.name)}</h3>
+                            <div class="flex items-center justify-between text-xs font-bold text-peach-500 bg-peach-50/70 px-2.5 py-1.5 rounded-xl border border-peach-100">
+                                <span>單價 ${formatCurrency(price)}</span>
+                                <span>小計 ${formatCurrency(subtotal)}</span>
+                            </div>
                             <div class="flex flex-wrap gap-1.5 text-[11px]">
                                 ${item.work ? `<span class="px-2 py-0.5 rounded-lg bg-peach-50 text-peach-500 border border-peach-200">${escapeHtml(item.work)}</span>` : ''}
                                 ${item.character ? `<span class="px-2 py-0.5 rounded-lg bg-butter-50 text-butter-400 border border-butter-200">${escapeHtml(item.character)}</span>` : ''}
@@ -632,12 +664,10 @@
                         </div>
                     </div>
                 </article>
-            `).join('');
+            `;
+            }).join('');
         }
 
-        // ============================================================
-        // 4. 新增 / 編輯 / 刪除 / 圖片壓縮
-        // ============================================================
         function openModal(id = null) {
             const form = document.getElementById('itemForm');
             form.reset();
@@ -655,12 +685,14 @@
                 document.getElementById('itemWork').value = item.work;
                 document.getElementById('itemCharacter').value = item.character;
                 document.getElementById('itemSpec').value = item.spec || '';
+                document.getElementById('itemPrice').value = item.price ?? 0;
                 document.getElementById('itemQty').value = item.qty ?? 1;
                 document.getElementById('itemNote').value = item.note || '';
                 currentPhotoData = item.photo || '';
                 updatePhotoPreview(currentPhotoData);
             } else {
                 document.getElementById('modalTitle').innerHTML = '<span>✨</span> 新增周邊收藏';
+                document.getElementById('itemPrice').value = 0;
                 document.getElementById('itemQty').value = 1;
             }
 
@@ -774,18 +806,19 @@
                 customTypes.push(type);
             }
 
-            const payload = {
+            const payload = normalizeItem({
                 id: editId || `good-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
                 name: document.getElementById('itemName').value.trim(),
                 type,
                 work: document.getElementById('itemWork').value.trim(),
                 character: document.getElementById('itemCharacter').value.trim(),
                 spec: document.getElementById('itemSpec').value.trim(),
-                qty: Math.max(0, Number(document.getElementById('itemQty').value) || 0),
+                price: document.getElementById('itemPrice').value,
+                qty: document.getElementById('itemQty').value,
                 note: document.getElementById('itemNote').value.trim(),
                 photo: currentPhotoData,
                 createdAt: editId ? (goodsList.find(g => g.id === editId)?.createdAt || Date.now()) : Date.now()
-            };
+            });
 
             if (editId) {
                 goodsList = goodsList.map(g => g.id === editId ? payload : g);
@@ -835,9 +868,6 @@
             showToast('已移除周邊');
         }
 
-        // ============================================================
-        // 5. 存檔點快照管理
-        // ============================================================
         function updateCheckpointBadge() {
             const badge = document.getElementById('checkpointBadge');
             badge.textContent = checkpoints.length;
@@ -864,7 +894,7 @@
                 id: `cp-${Date.now()}`,
                 name,
                 createdAt: Date.now(),
-                items: JSON.parse(JSON.stringify(goodsList)),
+                items: goodsList.map(normalizeItem),
                 customTypes: [...customTypes]
             };
 
@@ -885,11 +915,13 @@
                 container.innerHTML = `<div class="text-center py-10 text-xs text-cocoa-400">還沒有存檔點，輸入名稱後按「存檔」即可建立快照。</div>`;
                 return;
             }
-            container.innerHTML = checkpoints.map(cp => `
+            container.innerHTML = checkpoints.map(cp => {
+                const cpTotal = (cp.items || []).reduce((s, g) => s + (Number(g.price) || 0) * (Number(g.qty) || 0), 0);
+                return `
                 <div class="bg-white rounded-2xl p-4 border border-cocoa-100 flex items-center justify-between gap-3">
                     <div class="min-w-0">
                         <p class="font-bold text-sm text-cocoa-500 truncate">${escapeHtml(cp.name)}</p>
-                        <p class="text-[11px] text-cocoa-300 mt-0.5">${new Date(cp.createdAt).toLocaleString('zh-Hant')} · ${cp.items.length} 種周邊</p>
+                        <p class="text-[11px] text-cocoa-300 mt-0.5">${new Date(cp.createdAt).toLocaleString('zh-Hant')} · ${cp.items.length} 種 · ${formatCurrency(cpTotal)}</p>
                     </div>
                     <div class="flex items-center gap-1.5 shrink-0">
                         <button onclick="askCheckpointAction('load', '${cp.id}')" class="px-3 py-1.5 rounded-xl bg-sage-100 hover:bg-sage-200 text-sage-500 text-xs font-bold">還原</button>
@@ -897,7 +929,8 @@
                         <button onclick="askCheckpointAction('delete', '${cp.id}')" class="px-2.5 py-1.5 rounded-xl bg-peach-50 hover:bg-peach-100 text-peach-500 text-xs font-bold">刪除</button>
                     </div>
                 </div>
-            `).join('');
+            `;
+            }).join('');
         }
 
         function askCheckpointAction(type, id) {
@@ -931,14 +964,14 @@
             if (!cp) return;
 
             if (type === 'load') {
-                goodsList = JSON.parse(JSON.stringify(cp.items || []));
+                goodsList = (cp.items || []).map(normalizeItem);
                 customTypes = [...(cp.customTypes || [])];
                 await persistMainState();
                 rebuildAllFilters();
                 renderCards();
                 showToast(`已還原至「${cp.name}」`);
             } else if (type === 'overwrite') {
-                cp.items = JSON.parse(JSON.stringify(goodsList));
+                cp.items = goodsList.map(normalizeItem);
                 cp.customTypes = [...customTypes];
                 cp.createdAt = Date.now();
                 const tx = db.transaction(STORE_CHECKPOINTS, 'readwrite');
@@ -959,15 +992,12 @@
             closeCheckpointConfirm();
         }
 
-        // ============================================================
-        // 6. 匯出 / 匯入 / 重置
-        // ============================================================
         function exportData() {
             const payload = {
-                version: 3,
+                version: 4,
                 exportedAt: new Date().toISOString(),
                 customTypes,
-                goods: goodsList
+                goods: goodsList.map(normalizeItem)
             };
             const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
             const url = URL.createObjectURL(blob);
@@ -988,7 +1018,7 @@
                     const data = JSON.parse(reader.result);
                     const items = Array.isArray(data.goods) ? data.goods : (Array.isArray(data) ? data : null);
                     if (!items) throw new Error('格式不符');
-                    pendingImportData = { items, customTypes: Array.isArray(data.customTypes) ? data.customTypes : [] };
+                    pendingImportData = { items: items.map(normalizeItem), customTypes: Array.isArray(data.customTypes) ? data.customTypes : [] };
                     document.getElementById('importSummary').textContent = `檔案內共有 ${items.length} 筆周邊紀錄。`;
                     const modal = document.getElementById('importModal');
                     modal.classList.remove('hidden');
@@ -1012,12 +1042,12 @@
             if (!pendingImportData) return;
             customTypes = [...new Set([...customTypes, ...pendingImportData.customTypes])];
             if (mode === 'overwrite') {
-                goodsList = pendingImportData.items;
+                goodsList = pendingImportData.items.map(normalizeItem);
             } else {
                 const map = new Map(goodsList.map(g => [g.id, g]));
                 pendingImportData.items.forEach(item => {
                     const id = map.has(item.id) ? `${item.id}-imp-${Date.now()}` : item.id;
-                    map.set(id, { ...item, id });
+                    map.set(id, normalizeItem({ ...item, id }));
                 });
                 goodsList = [...map.values()];
             }
@@ -1041,7 +1071,7 @@
         }
 
         async function resetToSamples() {
-            goodsList = JSON.parse(JSON.stringify(SAMPLE_GOODS));
+            goodsList = SAMPLE_GOODS.map(normalizeItem);
             await persistMainState();
             rebuildAllFilters();
             renderCards();
@@ -1058,9 +1088,6 @@
             showToast('已清空所有周邊資料');
         }
 
-        // ============================================================
-        // 7. 工具函式
-        // ============================================================
         function escapeHtml(str = '') {
             return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
         }
