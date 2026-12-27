@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>周邊收藏手帳 | 可愛簡約整理空間</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Zen Maru Gothic"', '"Noto Sans TC"', 'system-ui', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FFFDF8',
+                        peach: { 50: '#FFF5F6', 100: '#FCEBED', 200: '#FADADD', 300: '#F4BDC2', 400: '#E8959D', 500: '#CF6F79' },
+                        sage: { 50: '#F4F8F3', 100: '#E5EFE3', 200: '#D4E4D1', 300: '#B5CFAF', 400: '#8EAE88', 500: '#64855F' },
+                        butter: { 50: '#FFFCF2', 100: '#FFF3CD', 200: '#FFE599', 300: '#F2CA63', 400: '#B88D2E' },
+                        cocoa: { 50: '#F8F5F2', 100: '#EDE7E1', 200: '#DCD2C9', 300: '#BEB2A7', 400: '#8E8075', 500: '#5A4F47', 600: '#3E3630' }
+                    },
+                    boxShadow: {
+                        'soft': '0 10px 28px -6px rgba(90, 79, 71, 0.10)',
+                        'card': '0 6px 18px -4px rgba(90, 79, 71, 0.08)',
+                        'peach': '0 8px 20px -4px rgba(244, 189, 194, 0.65)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FFFDF8;
+            background-image: radial-gradient(#E6DCD3 1.2px, transparent 1.2px);
+            background-size: 22px 22px;
+            color: #5A4F47;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+        select { background-image: none; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans selection:bg-peach-200 selection:text-cocoa-600">
+
+    <!-- 頂部導覽列 -->
+    <header class="sticky top-0 z-30 bg-cream/92 backdrop-blur-md border-b border-cocoa-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-2xl bg-peach-200/70 border-2 border-peach-300/70 flex items-center justify-center shadow-sm text-xl">🎀</div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-cocoa-500 tracking-wide flex items-center gap-2">
+                        周邊收藏手帳
+                        <span class="hidden sm:inline-block text-[11px] font-bold bg-butter-100 text-butter-400 px-2.5 py-0.5 rounded-full border border-butter-200/60">My Goods</span>
+                    </h1>
+                    <p id="headerSaveStatus" class="text-[11px] text-sage-500 font-medium flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-sage-400 inline-block"></span>
+                        <span>本機資料庫已連線 · 準備中</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2 flex-wrap">
+                <button onclick="openCheckpointsModal()" title="管理本機存檔點快照" class="px-3.5 py-2 rounded-2xl bg-sage-200/80 hover:bg-sage-200 active:scale-95 text-sage-500 border border-sage-300/70 shadow-sm transition text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                    <i class="fa-solid fa-bookmark"></i>
+                    <span>存檔點</span>
+                    <span id="checkpointBadge" class="hidden bg-white/90 text-sage-500 text-[10px] px-1.5 py-0.5 rounded-full">0</span>
+                </button>
+
+                <div class="flex items-center bg-white rounded-2xl p-1 border border-cocoa-100 shadow-sm gap-1">
+                    <button onclick="exportData()" title="下載完整 JSON 備份" class="px-3 py-1.5 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-500 transition text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-floppy-disk"></i>
+                        <span class="hidden md:inline">匯出</span>
+                    </button>
+                    <label title="上傳之前匯出的 JSON 備份" class="cursor-pointer px-3 py-1.5 rounded-xl bg-butter-50 hover:bg-butter-100 text-butter-400 transition text-xs sm:text-sm font-bold flex items-center gap-1.5">
+                        <i class="fa-solid fa-folder-open"></i>
+                        <span class="hidden md:inline">匯入</span>
+                        <input type="file" id="importInput" accept=".json" class="hidden" onchange="handleImportFileSelect(event)">
+                    </label>
+                    <button onclick="openResetModal()" title="重置範例或清空資料" class="px-2.5 py-1.5 rounded-xl hover:bg-cocoa-50 text-cocoa-400 hover:text-peach-500 transition text-xs sm:text-sm">
+                        <i class="fa-solid fa-sliders"></i>
+                    </button>
+                </div>
+
+                <button onclick="openModal()" class="px-4 py-2.5 rounded-2xl bg-peach-200 hover:bg-peach-300 active:scale-95 text-cocoa-600 shadow-peach transition text-sm font-bold flex items-center gap-1.5 border border-peach-300/60">
+                    <i class="fa-solid fa-plus"></i>
+                    <span>新增周邊</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要內容區 -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-card flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-peach-100 border border-peach-200 flex items-center justify-center text-xl shrink-0">🧸</div>
+                <div>
+                    <p class="text-xs text-cocoa-400 font-medium">總品項數</p>
+                    <p class="text-2xl font-bold text-cocoa-500 mt-0.5"><span id="statItems">0</span> <span class="text-xs font-normal text-cocoa-400">種</span></p>
+                </div>
+            </div>
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-card flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-butter-100 border border-butter-200/70 flex items-center justify-center text-xl shrink-0">🎁</div>
+                <div>
+                    <p class="text-xs text-cocoa-400 font-medium">總周邊數量</p>
+                    <p class="text-2xl font-bold text-cocoa-500 mt-0.5"><span id="statQty">0</span> <span class="text-xs font-normal text-cocoa-400">個</span></p>
+                </div>
+            </div>
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-card flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-sage-200/70 border border-sage-200 flex items-center justify-center text-xl shrink-0">📚</div>
+                <div>
+                    <p class="text-xs text-cocoa-400 font-medium">作品 / 團體數</p>
+                    <p class="text-2xl font-bold text-cocoa-500 mt-0.5"><span id="statWorks">0</span> <span class="text-xs font-normal text-cocoa-400">部</span></p>
+                </div>
+            </div>
+            <div class="bg-white rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-card flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-sage-100 border border-sage-200 flex items-center justify-center text-xl shrink-0">💾</div>
+                <div class="min-w-0">
+                    <p class="text-xs text-cocoa-400 font-medium">儲存狀態</p>
+                    <p id="statSaveState" class="text-sm sm:text-base font-bold text-sage-500 mt-1 truncate">本機已連線</p>
+                    <p id="statSaveTime" class="text-[11px] text-cocoa-300 truncate">已自動儲存</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- 篩選區 -->
+        <section class="bg-white/95 rounded-3xl p-4 sm:p-5 border border-cocoa-100 shadow-soft space-y-4">
+            <div class="flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-cocoa-400 flex items-center gap-1.5">
+                        <i class="fa-solid fa-shapes text-sage-400"></i> 周邊種類
+                    </span>
+                    <button onclick="resetAllFilters()" id="clearFiltersBtn" class="hidden text-xs font-bold text-peach-500 hover:underline">清除所有篩選</button>
+                </div>
+                <div id="typeFilterBar" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 pt-2 border-t border-cocoa-100/70">
+                <div class="relative lg:col-span-3">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-peach-400 pointer-events-none"><i class="fa-solid fa-book-open"></i></span>
+                    <select id="workFilter" onchange="renderCards()" class="w-full appearance-none pl-9 pr-8 py-2.5 rounded-2xl bg-peach-50 border border-peach-200 text-sm text-cocoa-500 font-medium focus:outline-none focus:ring-2 focus:ring-peach-200 transition cursor-pointer">
+                        <option value="全部">所有作品 / 團體</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-cocoa-300 text-xs pointer-events-none"></i>
+                </div>
+
+                <div class="relative lg:col-span-3">
+                    <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-butter-400 pointer-events-none"><i class="fa-solid fa-face-smile"></i></span>
+                    <select id="characterFilter" onchange="renderCards()" class="w-full appearance-none pl-9 pr-8 py-2.5 rounded-2xl bg-butter-50 border border-butter-200/80 text-sm text-cocoa-500 font-medium focus:outline-none focus:ring-2 focus:ring-butter-100 transition cursor-pointer">
+                        <option value="全部">所有角色 / 成員</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-cocoa-300 text-xs pointer-events-none"></i>
+                </div>
+
+                <div class="relative lg:col-span-4">
+                    <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-cocoa-300 text-sm"></i>
+                    <input type="text" id="searchInput" oninput="renderCards()" placeholder="搜尋名稱、規格或備註..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-cocoa-50 border border-cocoa-100 text-sm text-cocoa-500 placeholder-cocoa-300 focus:outline-none focus:ring-2 focus:ring-sage-200 focus:border-sage-300 transition">
+                </div>
+
+                <div class="relative lg:col-span-2">
+                    <select id="sortSelect" onchange="renderCards()" class="w-full appearance-none pl-4 pr-8 py-2.5 rounded-2xl bg-cocoa-50 border border-cocoa-100 text-sm text-cocoa-500 font-medium focus:outline-none focus:ring-2 focus:ring-sage-200 transition cursor-pointer">
+                        <option value="newest">最新新增</option>
+                        <option value="qtyDesc">數量最多</option>
+                        <option value="nameAsc">名稱 A → Z</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-cocoa-300 text-xs pointer-events-none"></i>
+                </div>
+            </div>
+        </section>
+
+        <section id="goodsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5"></section>
+
+        <div id="emptyState" class="hidden py-16 text-center bg-white/80 rounded-3xl border-2 border-dashed border-cocoa-200">
+            <div class="text-5xl mb-3">🌸</div>
+            <h3 class="text-lg font-bold text-cocoa-500">找不到符合條件的周邊</h3>
+            <p class="text-sm text-cocoa-400 mt-1">可以試著清除篩選條件，或點擊右上角「新增周邊」紀錄喔！</p>
+        </div>
+    </main>
+
+    <footer class="py-6 text-center text-xs text-cocoa-400 border-t border-cocoa-100 bg-cream/70 px-4 space-y-1">
+        <p>所有周邊與照片皆安全儲存於瀏覽器內建的 <strong>IndexedDB 本機資料庫</strong>，重新整理不會遺失 🎀</p>
+        <p class="text-[11px] text-cocoa-300">可使用右上角「存檔點」建立快照，也建議定期「匯出」.json 檔案備份。</p>
+    </footer>
+
+    <!-- 存檔點 Modal -->
+    <div id="checkpointsModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cocoa-600/35 backdrop-blur-sm">
+        <div class="bg-cream w-full max-w-lg rounded-[2rem] shadow-2xl border border-cocoa-100 overflow-hidden max-h-[88vh] flex flex-col">
+            <div class="px-6 py-4 bg-sage-100/80 border-b border-sage-200 flex items-center justify-between">
+                <div>
+                    <h2 class="text-lg font-bold text-cocoa-500 flex items-center gap-2"><span>🔖</span> 本機存檔點管理</h2>
+                    <p class="text-[11px] text-sage-500 font-medium mt-0.5">隨時拍下目前收藏的快照，儲存在本機 IndexedDB 裡！</p>
+                </div>
+                <button onclick="closeCheckpointsModal()" class="w-8 h-8 rounded-full hover:bg-sage-200/60 text-cocoa-400 transition flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 bg-white border-b border-cocoa-100 space-y-3">
+                <label class="block text-xs font-bold text-cocoa-400">建立新的存檔點（紀錄當下所有周邊與照片）</label>
+                <div class="flex gap-2">
+                    <input type="text" id="checkpointNameInput" placeholder="例如：12月戰利品盤點、整理完小卡" class="flex-1 px-4 py-2.5 rounded-2xl bg-cocoa-50 border border-cocoa-200 text-sm text-cocoa-500 focus:outline-none focus:ring-2 focus:ring-sage-200 transition">
+                    <button onclick="createCheckpoint()" class="shrink-0 px-4 py-2.5 rounded-2xl bg-sage-200 hover:bg-sage-300 active:scale-95 text-cocoa-600 font-bold text-sm transition flex items-center gap-1.5 shadow-sm border border-sage-300/60">
+                        <i class="fa-solid fa-camera"></i><span>存檔</span>
+                    </button>
+                </div>
+            </div>
+            <div id="checkpointsList" class="p-5 overflow-y-auto space-y-3 flex-1 bg-cream/60"></div>
+        </div>
+    </div>
+
+    <!-- 存檔點動作確認 Modal -->
+    <div id="checkpointConfirmModal" class="fixed inset-0 z-[60] hidden items-center justify-center p-4 bg-cocoa-600/40 backdrop-blur-sm">
+        <div class="bg-cream w-full max-w-xs rounded-3xl shadow-2xl border border-cocoa-100 p-6 text-center space-y-4">
+            <div id="cpConfirmIcon" class="w-14 h-14 mx-auto rounded-2xl bg-sage-100 text-3xl flex items-center justify-center">🔖</div>
+            <div>
+                <h3 id="cpConfirmTitle" class="text-base font-bold text-cocoa-500">確定要執行嗎？</h3>
+                <p id="cpConfirmDesc" class="text-xs text-cocoa-400 mt-1.5 leading-relaxed"></p>
+            </div>
+            <div class="flex gap-3 pt-1">
+                <button onclick="closeCheckpointConfirm()" class="flex-1 py-2.5 rounded-2xl bg-cocoa-50 hover:bg-cocoa-100 text-cocoa-500 font-bold text-sm transition">先不要</button>
+                <button id="cpConfirmBtn" onclick="executeCheckpointAction()" class="flex-1 py-2.5 rounded-2xl bg-peach-200 hover:bg-peach-300 text-cocoa-600 font-bold text-sm transition">確定</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 新增 / 編輯 Modal -->
+    <div id="itemModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cocoa-600/35 backdrop-blur-sm">
+        <div class="bg-cream w-full max-w-xl rounded-[2rem] shadow-2xl border border-cocoa-100 overflow-hidden max-h-[92vh] flex flex-col">
+            <div class="px-6 py-4 bg-butter-100/70 border-b border-butter-200/70 flex items-center justify-between">
+                <h2 id="modalTitle" class="text-lg font-bold text-cocoa-500 flex items-center gap-2"><span>✨</span> 新增周邊收藏</h2>
+                <button onclick="closeModal()" class="w-8 h-8 rounded-full hover:bg-butter-200/60 text-cocoa-400 transition flex items-center justify-center">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <form id="itemForm" onsubmit="saveItem(event)" class="p-6 overflow-y-auto space-y-4">
+                <input type="hidden" id="editId">
+                <div>
+                    <label class="block text-xs font-bold text-cocoa-400 mb-1.5">周邊照片 <span class="font-normal text-cocoa-300">(自動壓縮保存)</span></label>
+                    <div id="dropZone" onclick="document.getElementById('photoInput').click()" class="relative group cursor-pointer border-2 border-dashed border-cocoa-200 hover:border-peach-300 bg-white rounded-3xl p-4 text-center transition overflow-hidden min-h-[150px] flex flex-col items-center justify-center">
+                        <img id="photoPreview" src="" alt="預覽圖" class="hidden max-h-48 w-full object-contain rounded-2xl">
+                        <div id="uploadPlaceholder" class="space-y-2 py-3">
+                            <div class="w-12 h-12 mx-auto rounded-2xl bg-peach-100 text-peach-400 group-hover:scale-110 transition flex items-center justify-center text-2xl">📷</div>
+                            <p class="text-sm font-bold text-cocoa-500">點擊或拖曳照片到這裡</p>
+                            <p class="text-xs text-cocoa-300">支援 JPG / PNG / WEBP</p>
+                        </div>
+                        <button type="button" id="clearPhotoBtn" onclick="clearPhoto(event)" class="hidden absolute top-3 right-3 w-8 h-8 rounded-full bg-white/95 hover:bg-peach-50 text-cocoa-400 hover:text-peach-500 shadow-sm border border-cocoa-100 items-center justify-center transition">
+                            <i class="fa-solid fa-trash-can text-xs"></i>
+                        </button>
+                    </div>
+                    <input type="file" id="photoInput" accept="image/*" class="hidden" onchange="handlePhotoSelect(event)">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-cocoa-400 mb-1.5">周邊名稱 <span class="text-peach-400">*</span></label>
+                    <input type="text" id="itemName" required placeholder="例如：櫻花季壓克力立牌" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-cocoa-200 text-sm text-cocoa-500 focus:outline-none focus:ring-2 focus:ring-peach-200 transition">
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 bg-white p-3.5 rounded-2xl border border-cocoa-100">
+                    <div>
+                        <label class="block text-xs font-bold text-sage-500 mb-1.5">周邊種類 <span class="text-peach-400">*</span></label>
+                        <input type="text" id="itemType" list="typeSuggestions" required placeholder="如：立牌、徽章" class="w-full px-3 py-2 rounded-xl bg-sage-50 border border-sage-200 text-sm text-cocoa-500 focus:outline-none focus:ring-2 focus:ring-sage-200 transition">
+                        <datalist id="typeSuggestions"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-peach-500 mb-1.5">作品 / 團體 <span class="text-peach-400">*</span></label>
+                        <input type="text" id="itemWork" list="workSuggestions" required placeholder="如：星光咖啡廳" class="w-full px-3 py-2 rounded-xl bg-peach-50 border border-peach-200 text-sm text-cocoa-500 focus:outline-none focus:ring-2 focus:ring-peach-200 transition">
+                        <datalist id="workSuggestions"></datalist>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-butter-400 mb-1.5">角色 / 成員 <span class="text-peach-400">*</span></label>
+                        <input type="text" id="itemCharacter" list="characterSuggestions" required placeholder="如：小兔" class="w-full px-3 py-2 rounded-xl bg-butter-50 border border-butter-200/80 text-sm text-cocoa-500 focus:outline-none focus:ring-2 focus:ring-butter-100 transition">
+                        <datalist id="characterSuggestions"></datalist>
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-cocoa-400 mb-1.5">規格 / 尺寸 / 材質</label>
+                        <input type="text" id="itemSpec" placeholder="例如：約12cm / 雙面雷射 / 全新未拆" class="w-full px-4 py-2.5 rounded-2xl bg-white border border-cocoa-200 text-sm text-cocoa-500 focus:outline-none focus:ring-2 focus:ring-sage-200 transition">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-cocoa-400 mb-1.5">持有數量</label>
+                        <div class="flex items-center bg-white border border-cocoa-200 rounded-2xl overflow-hidden">
+                            <button type="button" onclick="adjustModalQty(-1)" class="px-3 py-2.5 text-cocoa-400 hover:bg-cocoa-50 transition"><i class="fa-solid fa-minus text-xs"></i></button>
+                            <input type="number" id="itemQty" value="1" min="0" class="w-full text-center text-sm font-bold text-cocoa-500 focus:outline-none bg-transparent">
+                            <button type="button" onclick="adjustModalQty(1)" class="px-3 py-2.5 text-cocoa-400 hover:bg-cocoa-50 transition"><i class="fa-solid fa-plus text-xs"></i></button>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-cocoa-400 mb-1.5">備註 (選填)</label>
+                    <textarea id="itemNote" rows="2" placeholder="記錄購入管道、套組內容或心情小語..." class="w-full px-4 py-2.5 rounded-2xl bg-white border border-cocoa-200 text-sm text-cocoa-500 focus:outline-none focus:ring-2 focus:ring-sage-200 transition resize-none"></textarea>
+                </div>
+
+                <div class="pt-2 flex gap-3">
+                    <button type="button" onclick="closeModal()" class="flex-1 py-3 rounded-2xl bg-cocoa-50 hover:bg-cocoa-100 text-cocoa-500 font-bold text-sm transition">取消</button>
+                    <button type="submit" class="flex-1 py-3 rounded-2xl bg-peach-200 hover:bg-peach-300 text-cocoa-600 font-bold text-sm shadow-peach transition active:scale-95 border border-peach-300/60">儲存到手帳</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 匯入 Modal -->
+    <div id="importModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cocoa-600/35 backdrop-blur-sm">
+        <div class="bg-cream w-full max-w-sm rounded-3xl shadow-2xl border border-cocoa-100 p-6 space-y-4 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-butter-100 border border-butter-200 text-3xl flex items-center justify-center">📂</div>
+            <div>
+                <h3 class="text-base font-bold text-cocoa-500">要如何匯入備份呢？</h3>
+                <p id="importSummary" class="text-xs text-cocoa-400 mt-1"></p>
+            </div>
+            <div class="flex flex-col gap-2.5 pt-1">
+                <button onclick="confirmImport('merge')" class="w-full py-2.5 rounded-2xl bg-sage-200 hover:bg-sage-300 text-cocoa-600 font-bold text-sm transition">合併新增到現有紀錄</button>
+                <button onclick="confirmImport('overwrite')" class="w-full py-2.5 rounded-2xl bg-peach-200 hover:bg-peach-300 text-cocoa-600 font-bold text-sm transition">覆蓋現有所有資料</button>
+                <button onclick="closeImportModal()" class="w-full py-2 rounded-2xl text-cocoa-400 hover:bg-cocoa-50 font-medium text-sm transition">取消</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 重置 Modal -->
+    <div id="resetModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cocoa-600/35 backdrop-blur-sm">
+        <div class="bg-cream w-full max-w-sm rounded-3xl shadow-2xl border border-cocoa-100 p-6 space-y-4 text-center">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-cocoa-50 text-3xl flex items-center justify-center">⚙️</div>
+            <div>
+                <h3 class="text-base font-bold text-cocoa-500">資料管理</h3>
+                <p class="text-xs text-cocoa-400 mt-1">建議操作前先建立「存檔點」或「匯出」備份喔！</p>
+            </div>
+            <div class="flex flex-col gap-2.5 pt-1">
+                <button onclick="resetToSamples()" class="w-full py-2.5 rounded-2xl bg-butter-100 hover:bg-butter-200 text-cocoa-600 font-bold text-sm transition">重置為預設範例資料</button>
+                <button onclick="clearAllData()" class="w-full py-2.5 rounded-2xl bg-peach-100 hover:bg-peach-200 text-peach-500 font-bold text-sm transition">清空所有周邊資料</button>
+                <button onclick="closeResetModal()" class="w-full py-2 rounded-2xl text-cocoa-400 hover:bg-cocoa-50 font-medium text-sm transition">返回手帳</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- 刪除單筆確認 Modal -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cocoa-600/35 backdrop-blur-sm">
+        <div class="bg-cream w-full max-w-xs rounded-3xl shadow-2xl border border-cocoa-100 p-6 text-center space-y-4">
+            <div class="w-14 h-14 mx-auto rounded-2xl bg-peach-100 text-3xl flex items-center justify-center">🗑️</div>
+            <div>
+                <h3 class="text-base font-bold text-cocoa-500">確定要移除這項周邊嗎？</h3>
+                <p id="deleteItemName" class="text-xs text-cocoa-400 mt-1 truncate"></p>
+            </div>
+            <div class="flex gap-3 pt-1">
+                <button onclick="closeDeleteModal()" class="flex-1 py-2.5 rounded-2xl bg-cocoa-50 hover:bg-cocoa-100 text-cocoa-500 font-bold text-sm transition">先不要</button>
+                <button onclick="confirmDelete()" class="flex-1 py-2.5 rounded-2xl bg-peach-200 hover:bg-peach-300 text-cocoa-600 font-bold text-sm transition">確定移除</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 px-5 py-2.5 rounded-full bg-cocoa-500 text-cream text-sm font-medium shadow-lg opacity-0 pointer-events-none transition-all duration-300 flex items-center gap-2">
+        <span id="toastIcon">✨</span>
+        <span id="toastMsg">已自動儲存</span>
+    </div>
+
+    <script>
+        const DB_NAME = 'CuteGoodsOrganizerDB';
+        const DB_VERSION = 1;
+        const STORE_MAIN = 'goods_main';
+        const STORE_CHECKPOINTS = 'goods_checkpoints';
+        const META_BACKUP_KEY = 'cute_goods_organizer_meta_v3';
+        const DEFAULT_TYPES = ['徽章', '立牌', '小卡', '娃娃', '吊飾', '海報', '其他'];
+
+        const SAMPLE_GOODS = [
+            {
+                id: 'sample-1',
+                name: '櫻花季壓克力立牌',
+                type: '立牌',
+                work: '星光咖啡廳',
+                character: '小兔',
+                spec: '約12cm / 雙面印刷',
+                qty: 1,
+                note: '特典款，放在書桌最前面',
+                photo: '',
+                createdAt: Date.now() - 20000
+            },
+            {
+                id: 'sample-2',
+                name: '演唱會應援小卡組',
+                type: '小卡',
+                work: 'Snow Man',
+                character: '宮舘涼太',
+                spec: 'L版 / 霧面保護套',
+                qty: 2,
+                note: '多收一張準備交換',
+                photo: '',
+                createdAt: Date.now() - 10000
+            }
+        ];
+
+        let db = null;
+        let goodsList = [];
+        let customTypes = [];
+        let checkpoints = [];
+        let lastSavedAt = null;
+
+        let currentType = '全部';
+        let currentPhotoData = '';
+        let deleteTargetId = null;
+        let pendingImportData = null;
+        let pendingCpAction = null;
+
+        // ============================================================
+        // 1. IndexedDB 資料庫封裝（已補齊 onupgradeneeded 與讀寫）
+        // ============================================================
+        function openIndexedDB() {
+            return new Promise((resolve, reject) => {
+                if (!window.indexedDB) {
+                    reject(new Error('瀏覽器不支援 IndexedDB'));
+                    return;
+                }
+                const request = indexedDB.open(DB_NAME, DB_VERSION);
+
+                request.onupgradeneeded = (event) => {
+                    const database = event.target.result;
+                    if (!database.objectStoreNames.contains(STORE_MAIN)) {
+                        database.createObjectStore(STORE_MAIN, { keyPath: 'id' });
+                    }
+                    if (!database.objectStoreNames.contains(STORE_CHECKPOINTS)) {
+                        database.createObjectStore(STORE_CHECKPOINTS, { keyPath: 'id' });
+                    }
+                };
+
+                request.onsuccess = () => resolve(request.result);
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        function idbGetAll(storeName) {
+            return new Promise((resolve, reject) => {
+                const tx = db.transaction(storeName, 'readonly');
+                const req = tx.objectStore(storeName).getAll();
+                req.onsuccess = () => resolve(req.result || []);
+                req.onerror = () => reject(req.error);
+            });
+        }
+
+        async function persistMainState() {
+            const tx = db.transaction(STORE_MAIN, 'readwrite');
+            const store = tx.objectStore(STORE_MAIN);
+            store.clear();
+            goodsList.forEach(item => store.put(item));
+
+            await new Promise((resolve, reject) => {
+                tx.oncomplete = resolve;
+                tx.onerror = () => reject(tx.error);
+            });
+
+            lastSavedAt = new Date();
+            try {
+                // 輕量 metadata 備援（不含大圖，避免 QuotaExceededError）
+                const liteMeta = {
+                    customTypes,
+                    savedAt: lastSavedAt.toISOString(),
+                    ids: goodsList.map(g => g.id)
+                };
+                localStorage.setItem(META_BACKUP_KEY, JSON.stringify(liteMeta));
+            } catch (_) {}
+
+            updateSaveStatus('本機已同步', formatTime(lastSavedAt));
+        }
+
+        function formatTime(date) {
+            return date.toLocaleTimeString('zh-Hant', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        }
+
+        function updateSaveStatus(stateText, timeText) {
+            document.getElementById('headerSaveStatus').innerHTML =
+                `<span class="w-2 h-2 rounded-full bg-sage-400 inline-block"></span><span>${stateText} · ${timeText}</span>`;
+            document.getElementById('statSaveState').textContent = stateText;
+            document.getElementById('statSaveTime').textContent = timeText;
+        }
+
+        // ============================================================
+        // 2. 初始化
+        // ============================================================
+        async function initApp() {
+            try {
+                db = await openIndexedDB();
+                const [items, savedCheckpoints] = await Promise.all([
+                    idbGetAll(STORE_MAIN),
+                    idbGetAll(STORE_CHECKPOINTS)
+                ]);
+
+                try {
+                    const meta = JSON.parse(localStorage.getItem(META_BACKUP_KEY) || '{}');
+                    if (Array.isArray(meta.customTypes)) customTypes = meta.customTypes;
+                } catch (_) {}
+
+                checkpoints = savedCheckpoints.sort((a, b) => b.createdAt - a.createdAt);
+                updateCheckpointBadge();
+
+                if (items.length === 0 && !localStorage.getItem(META_BACKUP_KEY)) {
+                    goodsList = [...SAMPLE_GOODS];
+                    await persistMainState();
+                } else {
+                    goodsList = items;
+                }
+
+                updateSaveStatus('本機已連線', lastSavedAt ? formatTime(lastSavedAt) : '已載入');
+                rebuildAllFilters();
+                renderCards();
+                setupDragAndDrop();
+            } catch (err) {
+                console.error(err);
+                updateSaveStatus('資料庫異常', '請檢查瀏覽器權限');
+                showToast('IndexedDB 開啟失敗，請確認非無痕模式', '⚠️');
+            }
+        }
+
+        // ============================================================
+        // 3. 篩選與渲染
+        // ============================================================
+        function getAllTypes() {
+            const set = new Set([...DEFAULT_TYPES, ...customTypes, ...goodsList.map(g => g.type).filter(Boolean)]);
+            return [...set];
+        }
+
+        function rebuildAllFilters() {
+            const types = getAllTypes();
+            const typeBar = document.getElementById('typeFilterBar');
+            const allButtons = ['全部', ...types].map(t => {
+                const active = currentType === t;
+                return `<button onclick="selectType('${escapeAttr(t)}')" class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition border ${active ? 'bg-sage-200 text-cocoa-600 border-sage-300 shadow-sm' : 'bg-cocoa-50 text-cocoa-400 border-cocoa-100 hover:bg-sage-50'}">${escapeHtml(t)}</button>`;
+            }).join('');
+            typeBar.innerHTML = allButtons;
+
+            const works = [...new Set(goodsList.map(g => g.work).filter(Boolean))].sort();
+            const chars = [...new Set(goodsList.map(g => g.character).filter(Boolean))].sort();
+
+            const workSel = document.getElementById('workFilter');
+            const prevWork = workSel.value;
+            workSel.innerHTML = '<option value="全部">所有作品 / 團體</option>' + works.map(w => `<option value="${escapeAttr(w)}">${escapeHtml(w)}</option>`).join('');
+            workSel.value = works.includes(prevWork) ? prevWork : '全部';
+
+            const charSel = document.getElementById('characterFilter');
+            const prevChar = charSel.value;
+            charSel.innerHTML = '<option value="全部">所有角色 / 成員</option>' + chars.map(c => `<option value="${escapeAttr(c)}">${escapeHtml(c)}</option>`).join('');
+            charSel.value = chars.includes(prevChar) ? prevChar : '全部';
+
+            document.getElementById('typeSuggestions').innerHTML = types.map(t => `<option value="${escapeAttr(t)}"></option>`).join('');
+            document.getElementById('workSuggestions').innerHTML = works.map(w => `<option value="${escapeAttr(w)}"></option>`).join('');
+            document.getElementById('characterSuggestions').innerHTML = chars.map(c => `<option value="${escapeAttr(c)}"></option>`).join('');
+
+            const hasFilter = currentType !== '全部' || workSel.value !== '全部' || charSel.value !== '全部' || document.getElementById('searchInput').value.trim() !== '';
+            document.getElementById('clearFiltersBtn').classList.toggle('hidden', !hasFilter);
+        }
+
+        function selectType(type) {
+            currentType = type;
+            rebuildAllFilters();
+            renderCards();
+        }
+
+        function resetAllFilters() {
+            currentType = '全部';
+            document.getElementById('workFilter').value = '全部';
+            document.getElementById('characterFilter').value = '全部';
+            document.getElementById('searchInput').value = '';
+            rebuildAllFilters();
+            renderCards();
+        }
+
+        function renderCards() {
+            const work = document.getElementById('workFilter').value;
+            const character = document.getElementById('characterFilter').value;
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+            const sort = document.getElementById('sortSelect').value;
+
+            document.getElementById('statItems').textContent = goodsList.length;
+            document.getElementById('statQty').textContent = goodsList.reduce((sum, g) => sum + (Number(g.qty) || 0), 0);
+            document.getElementById('statWorks').textContent = new Set(goodsList.map(g => g.work).filter(Boolean)).size;
+
+            const filtered = goodsList.filter(g => {
+                if (currentType !== '全部' && g.type !== currentType) return false;
+                if (work !== '全部' && g.work !== work) return false;
+                if (character !== '全部' && g.character !== character) return false;
+                if (keyword) {
+                    const hay = `${g.name} ${g.spec || ''} ${g.note || ''} ${g.work || ''} ${g.character || ''}`.toLowerCase();
+                    if (!hay.includes(keyword)) return false;
+                }
+                return true;
+            });
+
+            if (sort === 'qtyDesc') filtered.sort((a, b) => (b.qty || 0) - (a.qty || 0));
+            else if (sort === 'nameAsc') filtered.sort((a, b) => a.name.localeCompare(b.name, 'zh-Hant'));
+            else filtered.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+
+            const grid = document.getElementById('goodsGrid');
+            const empty = document.getElementById('emptyState');
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                empty.classList.remove('hidden');
+                return;
+            }
+            empty.classList.add('hidden');
+
+            grid.innerHTML = filtered.map(item => `
+                <article class="bg-white rounded-3xl border border-cocoa-100 shadow-card overflow-hidden flex flex-col hover:-translate-y-0.5 transition">
+                    <div class="aspect-[4/3] bg-cream border-b border-cocoa-100/70 flex items-center justify-center overflow-hidden relative">
+                        ${item.photo
+                            ? `<img src="${item.photo}" alt="${escapeAttr(item.name)}" class="w-full h-full object-cover">`
+                            : `<div class="text-4xl opacity-60">🎀</div>`
+                        }
+                        <span class="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-white/95 text-[11px] font-bold text-sage-500 border border-sage-200 shadow-sm">${escapeHtml(item.type || '其他')}</span>
+                        <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full bg-butter-100/95 text-[11px] font-bold text-butter-400 border border-butter-200 shadow-sm">×${item.qty ?? 1}</span>
+                    </div>
+                    <div class="p-4 flex-1 flex flex-col justify-between gap-3">
+                        <div class="space-y-1.5">
+                            <h3 class="font-bold text-cocoa-500 text-base leading-snug">${escapeHtml(item.name)}</h3>
+                            <div class="flex flex-wrap gap-1.5 text-[11px]">
+                                ${item.work ? `<span class="px-2 py-0.5 rounded-lg bg-peach-50 text-peach-500 border border-peach-200">${escapeHtml(item.work)}</span>` : ''}
+                                ${item.character ? `<span class="px-2 py-0.5 rounded-lg bg-butter-50 text-butter-400 border border-butter-200">${escapeHtml(item.character)}</span>` : ''}
+                            </div>
+                            ${item.spec ? `<p class="text-xs text-cocoa-400 line-clamp-1">${escapeHtml(item.spec)}</p>` : ''}
+                            ${item.note ? `<p class="text-xs text-cocoa-300 line-clamp-2">${escapeHtml(item.note)}</p>` : ''}
+                        </div>
+                        <div class="flex items-center justify-between pt-2 border-t border-cocoa-100/70">
+                            <div class="flex items-center gap-1">
+                                <button onclick="changeQty('${item.id}', -1)" class="w-7 h-7 rounded-xl bg-cocoa-50 hover:bg-cocoa-100 text-cocoa-500 text-xs font-bold">-</button>
+                                <button onclick="changeQty('${item.id}', 1)" class="w-7 h-7 rounded-xl bg-cocoa-50 hover:bg-cocoa-100 text-cocoa-500 text-xs font-bold">+</button>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="openModal('${item.id}')" class="px-2.5 py-1 rounded-xl bg-sage-50 hover:bg-sage-100 text-sage-500 text-xs font-bold">編輯</button>
+                                <button onclick="openDeleteModal('${item.id}')" class="px-2.5 py-1 rounded-xl bg-peach-50 hover:bg-peach-100 text-peach-500 text-xs font-bold">刪除</button>
+                            </div>
+                        </div>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // ============================================================
+        // 4. 新增 / 編輯 / 刪除 / 圖片壓縮
+        // ============================================================
+        function openModal(id = null) {
+            const form = document.getElementById('itemForm');
+            form.reset();
+            document.getElementById('editId').value = '';
+            currentPhotoData = '';
+            updatePhotoPreview('');
+
+            if (id) {
+                const item = goodsList.find(g => g.id === id);
+                if (!item) return;
+                document.getElementById('modalTitle').innerHTML = '<span>✏️</span> 編輯周邊收藏';
+                document.getElementById('editId').value = item.id;
+                document.getElementById('itemName').value = item.name;
+                document.getElementById('itemType').value = item.type;
+                document.getElementById('itemWork').value = item.work;
+                document.getElementById('itemCharacter').value = item.character;
+                document.getElementById('itemSpec').value = item.spec || '';
+                document.getElementById('itemQty').value = item.qty ?? 1;
+                document.getElementById('itemNote').value = item.note || '';
+                currentPhotoData = item.photo || '';
+                updatePhotoPreview(currentPhotoData);
+            } else {
+                document.getElementById('modalTitle').innerHTML = '<span>✨</span> 新增周邊收藏';
+                document.getElementById('itemQty').value = 1;
+            }
+
+            const modal = document.getElementById('itemModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeModal() {
+            const modal = document.getElementById('itemModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function adjustModalQty(delta) {
+            const el = document.getElementById('itemQty');
+            el.value = Math.max(0, (Number(el.value) || 0) + delta);
+        }
+
+        function updatePhotoPreview(dataUrl) {
+            const img = document.getElementById('photoPreview');
+            const ph = document.getElementById('uploadPlaceholder');
+            const btn = document.getElementById('clearPhotoBtn');
+            if (dataUrl) {
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+                btn.classList.remove('hidden');
+                btn.classList.add('flex');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+                btn.classList.add('hidden');
+                btn.classList.remove('flex');
+            }
+        }
+
+        function clearPhoto(e) {
+            e.stopPropagation();
+            currentPhotoData = '';
+            document.getElementById('photoInput').value = '';
+            updatePhotoPreview('');
+        }
+
+        function compressImageFile(file, maxSide = 1080, quality = 0.82) {
+            return new Promise((resolve, reject) => {
+                const reader = new FileReader();
+                reader.onload = () => {
+                    const img = new Image();
+                    img.onload = () => {
+                        let { width, height } = img;
+                        if (width > maxSide || height > maxSide) {
+                            if (width > height) {
+                                height = Math.round((height * maxSide) / width);
+                                width = maxSide;
+                            } else {
+                                width = Math.round((width * maxSide) / height);
+                                height = maxSide;
+                            }
+                        }
+                        const canvas = document.createElement('canvas');
+                        canvas.width = width;
+                        canvas.height = height;
+                        const ctx = canvas.getContext('2d');
+                        ctx.drawImage(img, 0, 0, width, height);
+                        resolve(canvas.toDataURL('image/jpeg', quality));
+                    };
+                    img.onerror = reject;
+                    img.src = reader.result;
+                };
+                reader.onerror = reject;
+                reader.readAsDataURL(file);
+            });
+        }
+
+        async function handlePhotoSelect(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                currentPhotoData = await compressImageFile(file);
+                updatePhotoPreview(currentPhotoData);
+            } catch (_) {
+                showToast('圖片處理失敗', '⚠️');
+            }
+        }
+
+        function setupDragAndDrop() {
+            const dz = document.getElementById('dropZone');
+            ['dragenter', 'dragover'].forEach(ev => dz.addEventListener(ev, e => {
+                e.preventDefault();
+                dz.classList.add('border-peach-400', 'bg-peach-50/40');
+            }));
+            ['dragleave', 'drop'].forEach(ev => dz.addEventListener(ev, e => {
+                e.preventDefault();
+                dz.classList.remove('border-peach-400', 'bg-peach-50/40');
+            }));
+            dz.addEventListener('drop', async e => {
+                const file = e.dataTransfer.files?.[0];
+                if (!file || !file.type.startsWith('image/')) return;
+                currentPhotoData = await compressImageFile(file);
+                updatePhotoPreview(currentPhotoData);
+            });
+        }
+
+        async function saveItem(event) {
+            event.preventDefault();
+            const editId = document.getElementById('editId').value;
+            const type = document.getElementById('itemType').value.trim();
+            if (type && !DEFAULT_TYPES.includes(type) && !customTypes.includes(type)) {
+                customTypes.push(type);
+            }
+
+            const payload = {
+                id: editId || `good-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+                name: document.getElementById('itemName').value.trim(),
+                type,
+                work: document.getElementById('itemWork').value.trim(),
+                character: document.getElementById('itemCharacter').value.trim(),
+                spec: document.getElementById('itemSpec').value.trim(),
+                qty: Math.max(0, Number(document.getElementById('itemQty').value) || 0),
+                note: document.getElementById('itemNote').value.trim(),
+                photo: currentPhotoData,
+                createdAt: editId ? (goodsList.find(g => g.id === editId)?.createdAt || Date.now()) : Date.now()
+            };
+
+            if (editId) {
+                goodsList = goodsList.map(g => g.id === editId ? payload : g);
+            } else {
+                goodsList.unshift(payload);
+            }
+
+            await persistMainState();
+            rebuildAllFilters();
+            renderCards();
+            closeModal();
+            showToast(editId ? '已更新周邊紀錄' : '已新增到收藏手帳');
+        }
+
+        async function changeQty(id, delta) {
+            const target = goodsList.find(g => g.id === id);
+            if (!target) return;
+            target.qty = Math.max(0, (Number(target.qty) || 0) + delta);
+            await persistMainState();
+            renderCards();
+        }
+
+        function openDeleteModal(id) {
+            const item = goodsList.find(g => g.id === id);
+            if (!item) return;
+            deleteTargetId = id;
+            document.getElementById('deleteItemName').textContent = item.name;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            deleteTargetId = null;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function confirmDelete() {
+            if (!deleteTargetId) return;
+            goodsList = goodsList.filter(g => g.id !== deleteTargetId);
+            await persistMainState();
+            rebuildAllFilters();
+            renderCards();
+            closeDeleteModal();
+            showToast('已移除周邊');
+        }
+
+        // ============================================================
+        // 5. 存檔點快照管理
+        // ============================================================
+        function updateCheckpointBadge() {
+            const badge = document.getElementById('checkpointBadge');
+            badge.textContent = checkpoints.length;
+            badge.classList.toggle('hidden', checkpoints.length === 0);
+        }
+
+        function openCheckpointsModal() {
+            renderCheckpointsList();
+            const modal = document.getElementById('checkpointsModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheckpointsModal() {
+            const modal = document.getElementById('checkpointsModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function createCheckpoint() {
+            const input = document.getElementById('checkpointNameInput');
+            const name = input.value.trim() || `存檔點 ${new Date().toLocaleString('zh-Hant')}`;
+            const cp = {
+                id: `cp-${Date.now()}`,
+                name,
+                createdAt: Date.now(),
+                items: JSON.parse(JSON.stringify(goodsList)),
+                customTypes: [...customTypes]
+            };
+
+            const tx = db.transaction(STORE_CHECKPOINTS, 'readwrite');
+            tx.objectStore(STORE_CHECKPOINTS).put(cp);
+            await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+
+            checkpoints.unshift(cp);
+            updateCheckpointBadge();
+            input.value = '';
+            renderCheckpointsList();
+            showToast('已建立存檔點快照');
+        }
+
+        function renderCheckpointsList() {
+            const container = document.getElementById('checkpointsList');
+            if (checkpoints.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-xs text-cocoa-400">還沒有存檔點，輸入名稱後按「存檔」即可建立快照。</div>`;
+                return;
+            }
+            container.innerHTML = checkpoints.map(cp => `
+                <div class="bg-white rounded-2xl p-4 border border-cocoa-100 flex items-center justify-between gap-3">
+                    <div class="min-w-0">
+                        <p class="font-bold text-sm text-cocoa-500 truncate">${escapeHtml(cp.name)}</p>
+                        <p class="text-[11px] text-cocoa-300 mt-0.5">${new Date(cp.createdAt).toLocaleString('zh-Hant')} · ${cp.items.length} 種周邊</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button onclick="askCheckpointAction('load', '${cp.id}')" class="px-3 py-1.5 rounded-xl bg-sage-100 hover:bg-sage-200 text-sage-500 text-xs font-bold">還原</button>
+                        <button onclick="askCheckpointAction('overwrite', '${cp.id}')" class="px-2.5 py-1.5 rounded-xl bg-butter-100 hover:bg-butter-200 text-butter-400 text-xs font-bold">覆寫</button>
+                        <button onclick="askCheckpointAction('delete', '${cp.id}')" class="px-2.5 py-1.5 rounded-xl bg-peach-50 hover:bg-peach-100 text-peach-500 text-xs font-bold">刪除</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function askCheckpointAction(type, id) {
+            const cp = checkpoints.find(c => c.id === id);
+            if (!cp) return;
+            pendingCpAction = { type, id, name: cp.name };
+            const titleMap = { load: '還原這個存檔點？', overwrite: '用目前資料覆寫存檔點？', delete: '刪除這個存檔點？' };
+            const descMap = {
+                load: `目前收藏將被「${cp.name}」的內容取代。`,
+                overwrite: `「${cp.name}」將更新為目前所有的周邊與照片。`,
+                delete: `移除「${cp.name}」快照後無法復原。`
+            };
+            document.getElementById('cpConfirmTitle').textContent = titleMap[type];
+            document.getElementById('cpConfirmDesc').textContent = descMap[type];
+            const modal = document.getElementById('checkpointConfirmModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeCheckpointConfirm() {
+            pendingCpAction = null;
+            const modal = document.getElementById('checkpointConfirmModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function executeCheckpointAction() {
+            if (!pendingCpAction) return;
+            const { type, id } = pendingCpAction;
+            const cp = checkpoints.find(c => c.id === id);
+            if (!cp) return;
+
+            if (type === 'load') {
+                goodsList = JSON.parse(JSON.stringify(cp.items || []));
+                customTypes = [...(cp.customTypes || [])];
+                await persistMainState();
+                rebuildAllFilters();
+                renderCards();
+                showToast(`已還原至「${cp.name}」`);
+            } else if (type === 'overwrite') {
+                cp.items = JSON.parse(JSON.stringify(goodsList));
+                cp.customTypes = [...customTypes];
+                cp.createdAt = Date.now();
+                const tx = db.transaction(STORE_CHECKPOINTS, 'readwrite');
+                tx.objectStore(STORE_CHECKPOINTS).put(cp);
+                await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+                checkpoints.sort((a, b) => b.createdAt - a.createdAt);
+                renderCheckpointsList();
+                showToast(`已覆寫「${cp.name}」`);
+            } else if (type === 'delete') {
+                const tx = db.transaction(STORE_CHECKPOINTS, 'readwrite');
+                tx.objectStore(STORE_CHECKPOINTS).delete(id);
+                await new Promise((res, rej) => { tx.oncomplete = res; tx.onerror = () => rej(tx.error); });
+                checkpoints = checkpoints.filter(c => c.id !== id);
+                updateCheckpointBadge();
+                renderCheckpointsList();
+                showToast('已刪除存檔點');
+            }
+            closeCheckpointConfirm();
+        }
+
+        // ============================================================
+        // 6. 匯出 / 匯入 / 重置
+        // ============================================================
+        function exportData() {
+            const payload = {
+                version: 3,
+                exportedAt: new Date().toISOString(),
+                customTypes,
+                goods: goodsList
+            };
+            const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `goods-notebook-${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('已下載 JSON 備份檔');
+        }
+
+        function handleImportFileSelect(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = () => {
+                try {
+                    const data = JSON.parse(reader.result);
+                    const items = Array.isArray(data.goods) ? data.goods : (Array.isArray(data) ? data : null);
+                    if (!items) throw new Error('格式不符');
+                    pendingImportData = { items, customTypes: Array.isArray(data.customTypes) ? data.customTypes : [] };
+                    document.getElementById('importSummary').textContent = `檔案內共有 ${items.length} 筆周邊紀錄。`;
+                    const modal = document.getElementById('importModal');
+                    modal.classList.remove('hidden');
+                    modal.classList.add('flex');
+                } catch (_) {
+                    showToast('JSON 檔案格式不正確', '⚠️');
+                }
+                event.target.value = '';
+            };
+            reader.readAsText(file);
+        }
+
+        function closeImportModal() {
+            pendingImportData = null;
+            const modal = document.getElementById('importModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function confirmImport(mode) {
+            if (!pendingImportData) return;
+            customTypes = [...new Set([...customTypes, ...pendingImportData.customTypes])];
+            if (mode === 'overwrite') {
+                goodsList = pendingImportData.items;
+            } else {
+                const map = new Map(goodsList.map(g => [g.id, g]));
+                pendingImportData.items.forEach(item => {
+                    const id = map.has(item.id) ? `${item.id}-imp-${Date.now()}` : item.id;
+                    map.set(id, { ...item, id });
+                });
+                goodsList = [...map.values()];
+            }
+            await persistMainState();
+            rebuildAllFilters();
+            renderCards();
+            closeImportModal();
+            showToast(mode === 'overwrite' ? '已覆蓋匯入備份' : '已合併匯入備份');
+        }
+
+        function openResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeResetModal() {
+            const modal = document.getElementById('resetModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function resetToSamples() {
+            goodsList = JSON.parse(JSON.stringify(SAMPLE_GOODS));
+            await persistMainState();
+            rebuildAllFilters();
+            renderCards();
+            closeResetModal();
+            showToast('已重置為範例資料');
+        }
+
+        async function clearAllData() {
+            goodsList = [];
+            await persistMainState();
+            rebuildAllFilters();
+            renderCards();
+            closeResetModal();
+            showToast('已清空所有周邊資料');
+        }
+
+        // ============================================================
+        // 7. 工具函式
+        // ============================================================
+        function escapeHtml(str = '') {
+            return String(str).replace(/[&<>"']/g, s => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[s]));
+        }
+        function escapeAttr(str = '') {
+            return escapeHtml(str).replace(/'/g, '&#39;');
+        }
+
+        let toastTimer = null;
+        function showToast(msg, icon = '✨') {
+            document.getElementById('toastIcon').textContent = icon;
+            document.getElementById('toastMsg').textContent = msg;
+            const toast = document.getElementById('toast');
+            toast.classList.remove('opacity-0', 'pointer-events-none');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'pointer-events-none');
+            }, 2400);
+        }
+
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
